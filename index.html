@@ -1,0 +1,63 @@
+# The Presidential Report Card
+
+A single-page, vanilla HTML/CSS/JS site that grades every U.S. president on a consistent 0–100 scale, with a 3D-perspective portrait carousel on the homepage and an individual "report card" profile for each president. No build step, no dependencies — built to be dropped straight onto GitHub Pages.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Page structure: header/search, hero, carousel, filterable grid, profile view. |
+| `styles.css` | Deep navy theme, the 3D carousel (CSS 3D transforms), grid, profile grading module, responsive rules. |
+| `script.js` | Carousel build/drag/autoplay, grid render + filter/search, hash-based router (`#/president/:id`), profile rendering. |
+| `presidents.js` | All 45 president records (bio, term, party, score, image) + the `getLetterGrade()` scoring function. |
+
+## Running it locally
+
+No build tools needed. From this folder:
+
+```bash
+python3 -m http.server 8000
+# then open http://localhost:8000
+```
+
+or just double-click `index.html` (the app has no server-side dependencies, though some browsers restrict `fetch` on `file://` — a local server avoids that entirely).
+
+## Deploying to GitHub Pages
+
+1. Push this folder's contents to a repository.
+2. In the repo, go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**, select your branch (e.g. `main`) and the root (`/`) folder.
+4. Save — GitHub gives you a live URL within a minute or two.
+
+No routing configuration is required because navigation uses URL **hashes** (`#/president/16`), which GitHub Pages serves natively from the same `index.html`.
+
+## Replacing the placeholder portraits
+
+Every `image` field in `presidents.js` currently points to a generated placeholder (`placehold.co`) so the app runs with zero broken links out of the box. To use real portraits:
+
+1. Find the official public-domain portrait for each president — the [National Archives](https://www.archives.gov/) and [Wikimedia Commons' official presidential portraits category](https://commons.wikimedia.org/wiki/Category:Official_presidential_portraits_of_the_United_States) are both good public-domain sources.
+2. Replace the corresponding `image: "..."` URL in `presidents.js`.
+3. Keep a roughly 4:5 portrait aspect ratio so the carousel and profile layout don't need adjustment.
+
+## Editing scores or bios
+
+Everything content-related lives in `presidents.js`. Each record looks like:
+
+```js
+{
+  id: 16,
+  number: "16th",
+  name: "Abraham Lincoln",
+  party: "Republican",
+  term: "1861–1865",
+  score: 98,           // 0–100 — letter grade is computed automatically
+  image: "...",
+  bio: "..."
+}
+```
+
+You only ever need to change `score`; the letter grade, badge color, progress bar, and circular gauge on the profile page all derive from it via `getLetterGrade()` in `presidents.js`. See the comment block at the top of that file for the scoring methodology and a note on why Grover Cleveland and Donald Trump — the two presidents who served non-consecutive terms — each appear once rather than twice.
+
+## Browser support
+
+Uses CSS custom properties, `preserve-3d` transforms, Pointer Events, and `backdrop-filter` — all well-supported in current Chrome, Firefox, Safari, and Edge. `prefers-reduced-motion` is respected throughout.
